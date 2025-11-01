@@ -1,0 +1,28 @@
+version: "3.9"
+services:
+  vscode:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${UID}
+        GROUP_ID: ${GID}
+    image: vscode-env
+    container_name: vscode-dev
+    environment:
+      - DISPLAY=${DISPLAY}
+      # - LANG=zh_CN.UTF-8
+    volumes:
+      # X11 图形转发
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      # 挂载宿主家目录
+      - ${HOME}:/home/devuser/host_home
+    devices:
+      - /dev/dri:/dev/dri            # 可选，启用硬件加速
+    ports:
+      - "2222:22"
+    # network_mode: host               # 共享宿主网络，简化 DISPLAY 转发
+    privileged: true                 # 允许访问显示设备
+    stdin_open: true
+    tty: true 
+    # command: bash
