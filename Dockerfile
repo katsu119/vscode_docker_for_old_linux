@@ -6,7 +6,7 @@ RUN apt update && \
     apt install -y wget gpg apt-transport-https software-properties-common \
                    locales libx11-xcb1 libasound2 libxss1 libnss3 libxshmfence1 \
                    libgbm1 libxkbfile1 xdg-utils libsecret-1-0 libnotify4 \
-                   libglib2.0-bin openssh-server sudo openssl vim git openssh-client ca-certificates && \
+                   libglib2.0-bin openssh-server sudo openssl vim git openssh-client ca-certificates bash-completion && \
     locale-gen en_US.UTF-8 zh_CN.UTF-8 && \
     mkdir /var/run/sshd
     # update-locale LANG=zh_CN.UTF-8
@@ -24,8 +24,10 @@ ARG USER_ID
 ARG GROUP_ID
 RUN groupadd -g ${GROUP_ID} devuser && \
     useradd -m -u ${USER_ID} -g ${GROUP_ID} devuser && \
-    echo "devuser:devuser" | chpasswd && adduser devuser sudo
+    echo "devuser:devuser" | chpasswd && adduser devuser sudo && \
+    chsh -s /bin/bash devuser
 
+# Enable sshd access from outside
 RUN ssh-keygen -A && \
     sed -i 's/#Port 22/Port 22/' /etc/ssh/sshd_config && \
     sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/' /etc/ssh/sshd_config && \
@@ -33,6 +35,7 @@ RUN ssh-keygen -A && \
 
 
 # 配置 GitHub SSH 使用 443 端口
+USER devuser
 RUN mkdir -p /home/devuser/.ssh && \
     echo "Host github.com\n\
     Hostname ssh.github.com\n\
@@ -45,10 +48,10 @@ RUN git config --global user.name "Ge Liangchen" && \
     git config --global user.email "katsu119@foxmail.com"
 
 
-# USER devuser
 # 默认用户与工作目录
 # WORKDIR /mnt/home
 # ENV LANG=zh_CN.UTF-8
 
 EXPOSE 22
+USER root
 CMD ["/usr/sbin/sshd", "-D"]
