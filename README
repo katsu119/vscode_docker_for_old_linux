@@ -1,0 +1,3 @@
+# Introduction
+`docker compose build --progress=plain` to build the image
+`docker compose up -d` to run the container
